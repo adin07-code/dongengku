@@ -3,11 +3,10 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Text } from '../components/Text';
 import { AppSettings, Story } from '../types/story';
 import { STORY_CATEGORIES, ThemePalette } from '../theme/colors';
 import {
@@ -15,6 +14,7 @@ import {
   formatRelativeTime,
   getIndonesianGreeting,
 } from '../utils/dateUtils';
+import { getCategoryEmoji } from '../utils/emoji';
 import { CompactStoryCard, FeaturedStoryCard } from '../components/StoryCard';
 
 interface HomeScreenProps {
@@ -31,6 +31,12 @@ interface HomeScreenProps {
   onToggleTheme: () => void;
   onOpenSettings: () => void;
 }
+
+const GREETING_EMOJI: Record<string, string> = {
+  sunny: '☀️',
+  'partly-sunny': '⛅',
+  moon: '🌙',
+};
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   stories,
@@ -60,114 +66,64 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     [stories]
   );
 
+  const streak = Math.min(settings.readStreak, 7);
+
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.bg }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Top Header */}
+      {/* Header dengan maskot */}
       <View style={styles.headerRow}>
+        <View style={[styles.mascot, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={styles.mascotEmoji}>🦉</Text>
+        </View>
         <View style={{ flex: 1 }}>
-          <View style={styles.greetingLine}>
-            <Ionicons name={greeting.icon} size={18} color={theme.accent} />
-            <Text style={[styles.greetingTitle, { color: theme.textPrimary }]}>
-              {greeting.greeting}
-            </Text>
-          </View>
+          <Text style={[styles.greetingTitle, { color: theme.textPrimary }]}>
+            {GREETING_EMOJI[greeting.icon]} {greeting.greeting}, Teman Kecil!
+          </Text>
           <Text style={[styles.dateText, { color: theme.textMuted }]}>
             {formatIndonesianDate()}
           </Text>
         </View>
-
-        <View style={styles.headerActions}>
-          <View
-            style={[
-              styles.streakBadge,
-              { backgroundColor: theme.accentSoft, borderColor: theme.accent },
-            ]}
-          >
-            <Ionicons name="flame" size={14} color={theme.accent} />
-            <Text style={[styles.streakText, { color: theme.accent }]}>
-              {settings.readStreak} Hr
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            onPress={onToggleTheme}
-            style={[
-              styles.themeBtn,
-              {
-                backgroundColor: theme.surface,
-                borderColor: theme.border,
-              },
-            ]}
-            accessibilityLabel="Ganti Tema Siang atau Malam"
-          >
-            <Ionicons
-              name={theme.mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-              size={18}
-              color={theme.accent}
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Live Google & Internet Daily Sync Bar */}
-      <View
-        style={[
-          styles.syncBanner,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-        ]}
-      >
-        <View style={styles.syncLeft}>
-          <View
-            style={[
-              styles.syncDotWrap,
-              { backgroundColor: theme.successSoft },
-            ]}
-          >
-            <Ionicons name="wifi" size={16} color={theme.success} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.syncTitle, { color: theme.textPrimary }]}>
-              Update Harian Internet & Google
-            </Text>
-            <Text
-              style={[styles.syncSub, { color: theme.textMuted }]}
-              numberOfLines={1}
-            >
-              {isSyncing
-                ? 'Mengambil dongeng baru dari internet...'
-                : settings.lastSyncAt
-                  ? `${onlineCount} cerita online • ${formatRelativeTime(settings.lastSyncAt)}`
-                  : 'Terhubung ke Internet & Google Gemini'}
-            </Text>
-          </View>
-        </View>
-
         <TouchableOpacity
-          onPress={onSyncNow}
-          disabled={isSyncing}
+          onPress={onToggleTheme}
           style={[
-            styles.syncBtn,
-            { backgroundColor: theme.accentSoft, borderColor: theme.accent },
+            styles.themeBtn,
+            { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
+          accessibilityLabel="Ganti Tema Siang atau Malam"
         >
-          {isSyncing ? (
-            <ActivityIndicator size="small" color={theme.accent} />
-          ) : (
-            <>
-              <Ionicons name="refresh" size={14} color={theme.accent} />
-              <Text style={[styles.syncBtnText, { color: theme.accent }]}>
-                Perbarui
-              </Text>
-            </>
-          )}
+          <Text style={styles.themeEmoji}>
+            {theme.mode === 'dark' ? '☀️' : '🌙'}
+          </Text>
         </TouchableOpacity>
       </View>
 
-      {/* Hero Daily Story Card */}
+      {/* Bintang kebiasaan membaca */}
+      <View
+        style={[
+          styles.streakCard,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.streakTitle, { color: theme.textPrimary }]}>
+          Bintang Membacaku 🔥 {settings.readStreak} hari
+        </Text>
+        <View style={styles.starRow}>
+          {Array.from({ length: 7 }).map((_, i) => (
+            <Text
+              key={i}
+              style={[styles.star, { opacity: i < streak ? 1 : 0.28 }]}
+            >
+              ⭐
+            </Text>
+          ))}
+        </View>
+      </View>
+
+      {/* Dongeng hari ini */}
       <FeaturedStoryCard
         story={featuredStory}
         theme={theme}
@@ -177,32 +133,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         onToggleFavorite={() => onToggleFavorite(featuredStory.id)}
       />
 
-      {/* Quick Actions: Google Gemini AI + Internet Live Fetch */}
+      {/* Aksi cepat */}
       <View style={styles.quickGrid}>
         <TouchableOpacity
           activeOpacity={0.88}
           onPress={onOpenGeminiCreator}
-          style={[
-            styles.quickCard,
-            {
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
-            },
-          ]}
+          style={[styles.quickCard, { backgroundColor: '#E9DDFF', borderColor: '#B79CFF' }]}
         >
-          <View
-            style={[
-              styles.quickIcon,
-              { backgroundColor: theme.secondarySoft },
-            ]}
-          >
-            <Ionicons name="sparkles" size={20} color={theme.secondaryAccent} />
-          </View>
-          <Text style={[styles.quickTitle, { color: theme.textPrimary }]}>
-            Buat Dongeng AI
+          <Text style={styles.quickEmoji}>🪄</Text>
+          <Text style={[styles.quickTitle, { color: '#4B2A9A' }]}>
+            Buat Dongeng Ajaib
           </Text>
-          <Text style={[styles.quickSub, { color: theme.textMuted }]}>
-            Google Gemini & Search
+          <Text style={[styles.quickSub, { color: '#6B4FB8' }]}>
+            Dibuat oleh AI Gemini
           </Text>
         </TouchableOpacity>
 
@@ -210,64 +153,45 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           activeOpacity={0.88}
           onPress={onSyncNow}
           disabled={isSyncing}
-          style={[
-            styles.quickCard,
-            {
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
-            },
-          ]}
+          style={[styles.quickCard, { backgroundColor: '#D7F6E8', borderColor: '#5FD6A1' }]}
         >
-          <View
-            style={[styles.quickIcon, { backgroundColor: theme.successSoft }]}
-          >
-            <Ionicons name="cloud-download" size={20} color={theme.success} />
-          </View>
-          <Text style={[styles.quickTitle, { color: theme.textPrimary }]}>
-            Cerita Baru Online
+          {isSyncing ? (
+            <ActivityIndicator size="large" color="#12B886" style={{ marginVertical: 6 }} />
+          ) : (
+            <Text style={styles.quickEmoji}>🎈</Text>
+          )}
+          <Text style={[styles.quickTitle, { color: '#0B6B4C' }]}>
+            {isSyncing ? 'Mencari cerita...' : 'Cari Cerita Baru'}
           </Text>
-          <Text style={[styles.quickSub, { color: theme.textMuted }]}>
-            Ambil dari Internet
+          <Text style={[styles.quickSub, { color: '#1B8A66' }]} numberOfLines={1}>
+            {settings.lastSyncAt
+              ? `${onlineCount} baru • ${formatRelativeTime(settings.lastSyncAt)}`
+              : 'Dari internet'}
           </Text>
         </TouchableOpacity>
       </View>
 
-      {/* Google Connection Status Hint if not configured yet */}
       {!settings.geminiApiKey && !settings.googleSheetsUrl && (
         <TouchableOpacity
           onPress={onOpenSettings}
           activeOpacity={0.85}
           style={[
             styles.tipBanner,
-            {
-              backgroundColor: theme.secondarySoft,
-              borderColor: theme.moralBorder,
-            },
+            { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
-          <Ionicons
-            name="logo-google"
-            size={18}
-            color={theme.secondaryAccent}
-          />
+          <Text style={styles.tipEmoji}>👨‍👩‍👧</Text>
           <Text style={[styles.tipText, { color: theme.textSecondary }]}>
-            Ingin cerita AI otomatis atau sinkronisasi Google Sheets? Ketuk
-            untuk menghubungkan akun Google API Anda.
+            Untuk Ayah & Bunda: hubungkan Google agar dongeng AI terbuat otomatis.
           </Text>
-          <Ionicons
-            name="chevron-forward"
-            size={16}
-            color={theme.secondaryAccent}
-          />
+          <Text style={styles.tipEmoji}>👉</Text>
         </TouchableOpacity>
       )}
 
-      {/* Category Filter */}
-      <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
-          Perpustakaan Dongeng ({stories.length})
-        </Text>
-      </View>
+      {/* Rak buku */}
+      <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+        📚 Rak Buku Dongeng ({stories.length})
+      </Text>
 
       <ScrollView
         horizontal
@@ -294,14 +218,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   { color: active ? theme.accentText : theme.textSecondary },
                 ]}
               >
-                {cat}
+                {getCategoryEmoji(cat)} {cat}
               </Text>
             </TouchableOpacity>
           );
         })}
       </ScrollView>
 
-      {/* Story List */}
       <View style={styles.listWrap}>
         {filteredStories.length === 0 ? (
           <View
@@ -310,10 +233,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
-            <Ionicons name="book-outline" size={30} color={theme.textMuted} />
+            <Text style={styles.emptyEmoji}>🔍</Text>
             <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-              Belum ada dongeng lain di kategori "{selectedCategory}". Coba ambil
-              cerita baru dari internet!
+              Belum ada dongeng "{selectedCategory}". Yuk cari cerita baru!
             </Text>
           </View>
         ) : (
@@ -334,184 +256,84 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: 16,
-    paddingBottom: 28,
-  },
+  container: { flex: 1 },
+  content: { padding: 16, paddingBottom: 28 },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  greetingLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  greetingTitle: {
-    fontSize: 21,
-    fontWeight: '800',
-  },
-  dateText: {
-    fontSize: 12.5,
-    marginTop: 3,
-    fontWeight: '500',
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  streakBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  streakText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  themeBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  syncBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    marginBottom: 16,
-    gap: 10,
-  },
-  syncLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-  },
-  syncDotWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  syncTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  syncSub: {
-    fontSize: 11.5,
-    marginTop: 1,
-  },
-  syncBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 11,
-    borderWidth: 1,
-    minWidth: 88,
-    justifyContent: 'center',
-  },
-  syncBtnText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  quickGrid: {
-    flexDirection: 'row',
     gap: 12,
-    marginTop: 16,
     marginBottom: 14,
   },
+  mascot: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mascotEmoji: { fontSize: 32 },
+  greetingTitle: { fontSize: 21, fontWeight: '700', lineHeight: 27 },
+  dateText: { fontSize: 13, marginTop: 2, fontWeight: '500' },
+  themeBtn: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeEmoji: { fontSize: 22 },
+  streakCard: {
+    borderRadius: 24,
+    borderWidth: 3,
+    padding: 12,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  streakTitle: { fontSize: 15, fontWeight: '700', marginBottom: 6 },
+  starRow: { flexDirection: 'row', gap: 6 },
+  star: { fontSize: 24 },
+  quickGrid: { flexDirection: 'row', gap: 12, marginTop: 18, marginBottom: 14 },
   quickCard: {
     flex: 1,
     padding: 14,
-    borderRadius: 18,
-    borderWidth: 1,
-  },
-  quickIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    borderRadius: 26,
+    borderWidth: 3,
+    borderBottomWidth: 6,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
   },
-  quickTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    marginBottom: 2,
-  },
-  quickSub: {
-    fontSize: 11.5,
-  },
+  quickEmoji: { fontSize: 38, marginBottom: 4 },
+  quickTitle: { fontSize: 15, fontWeight: '700', textAlign: 'center' },
+  quickSub: { fontSize: 12, marginTop: 2, textAlign: 'center', fontWeight: '500' },
   tipBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     padding: 12,
-    borderRadius: 14,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: 2.5,
     marginBottom: 16,
   },
-  tipText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-  },
-  categoryScroll: {
-    gap: 8,
-    paddingBottom: 14,
-  },
+  tipEmoji: { fontSize: 22 },
+  tipText: { flex: 1, fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  sectionTitle: { fontSize: 20, fontWeight: '700', marginBottom: 10, marginTop: 4 },
+  categoryScroll: { gap: 8, paddingBottom: 14 },
   catPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
     borderRadius: 999,
-    borderWidth: 1,
+    borderWidth: 2.5,
   },
-  catPillText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
-  listWrap: {
-    marginTop: 2,
-  },
+  catPillText: { fontSize: 14, fontWeight: '700' },
+  listWrap: { marginTop: 2 },
   emptyCard: {
     padding: 24,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: 24,
+    borderWidth: 2.5,
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
-  emptyText: {
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
+  emptyEmoji: { fontSize: 40 },
+  emptyText: { fontSize: 14, textAlign: 'center', lineHeight: 21 },
 });

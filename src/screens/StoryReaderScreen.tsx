@@ -3,14 +3,15 @@ import {
   Linking,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from '../components/Text';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Story } from '../types/story';
-import { ThemePalette } from '../theme/colors';
+import { getStoryGradient, ThemePalette } from '../theme/colors';
+import { getStoryEmoji } from '../utils/emoji';
 import { useStoryNarration } from '../hooks/useStoryNarration';
 import { formatIndonesianDate } from '../utils/dateUtils';
 
@@ -179,7 +180,7 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
       >
         {/* Storybook Cover Header */}
         <LinearGradient
-          colors={story.gradient}
+          colors={getStoryGradient(story)}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.coverCard}
@@ -195,11 +196,7 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
           </View>
 
           <View style={styles.coverIconWrap}>
-            <Ionicons
-              name={(story.iconName as any) || 'book'}
-              size={34}
-              color="#FDE68A"
-            />
+            <Text style={styles.coverEmoji}>{getStoryEmoji(story)}</Text>
           </View>
 
           <Text style={styles.coverTitle}>{story.title}</Text>
@@ -233,7 +230,7 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.playerTitle, { color: theme.textPrimary }]}>
-                  Narasi Suara Dongeng
+                  Dengarkan Dongeng 🎧
                 </Text>
                 <Text
                   style={[styles.playerStatus, { color: theme.textSecondary }]}
@@ -321,7 +318,7 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
                   ? 'Jeda'
                   : narration.isPaused
                     ? 'Lanjutkan'
-                    : 'Bacakan Dongeng'}
+                    : 'Bacakan untukku!'}
               </Text>
             </TouchableOpacity>
 
@@ -447,7 +444,7 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
           <View style={styles.moralHeader}>
             <Ionicons name="bulb" size={20} color={theme.accent} />
             <Text style={[styles.moralLabel, { color: theme.accent }]}>
-              Hikmah & Pesan Moral
+              Pesan Moral Hari Ini
             </Text>
           </View>
           <Text
@@ -515,8 +512,8 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
             ]}
           >
             {markedDone
-              ? 'Hebat! Dongeng Hari Ini Selesai Dibaca'
-              : 'Tandai Selesai Dibaca'}
+              ? 'Hebat! Kamu dapat bintang ⭐'
+              : 'Selesai! Ambil bintang ⭐'}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -565,10 +562,12 @@ const styles = StyleSheet.create({
     paddingBottom: 42,
   },
   coverCard: {
-    borderRadius: 24,
+    borderRadius: 32,
     padding: 22,
     marginBottom: 16,
     alignItems: 'center',
+    borderWidth: 4,
+    borderColor: 'rgba(255,255,255,0.85)',
   },
   coverBadges: {
     flexDirection: 'row',
@@ -590,17 +589,22 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   coverIconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
+  coverEmoji: {
+    fontSize: 60,
+  },
   coverTitle: {
-    fontSize: 23,
-    fontWeight: '800',
+    fontSize: 27,
+    fontWeight: '700',
     color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 30,
@@ -618,9 +622,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   playerCard: {
-    borderRadius: 20,
+    borderRadius: 26,
     padding: 15,
-    borderWidth: 1.5,
+    borderWidth: 3,
     marginBottom: 18,
   },
   playerHeader: {
@@ -679,8 +683,8 @@ const styles = StyleSheet.create({
   },
   playBigBtn: {
     flex: 1,
-    height: 44,
-    borderRadius: 14,
+    height: 50,
+    borderRadius: 25,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -719,18 +723,18 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   paragraphBox: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 20,
   },
   paragraphText: {
     fontWeight: '400',
     letterSpacing: 0.15,
   },
   moralCard: {
-    borderRadius: 20,
+    borderRadius: 26,
     padding: 18,
-    borderWidth: 1,
+    borderWidth: 3,
     marginBottom: 16,
   },
   moralHeader: {
@@ -768,12 +772,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 15,
-    borderRadius: 16,
-    borderWidth: 1,
+    paddingVertical: 17,
+    borderRadius: 28,
+    borderWidth: 3,
+    borderBottomWidth: 6,
   },
   finishBtnText: {
-    fontSize: 14.5,
-    fontWeight: '800',
+    fontSize: 17,
+    fontWeight: '700',
   },
 });

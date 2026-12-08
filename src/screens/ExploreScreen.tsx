@@ -3,11 +3,11 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from '../components/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { Story } from '../types/story';
 import { ThemePalette } from '../theme/colors';
@@ -92,10 +92,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
-        Jelajah & Internet
+        🧭 Jelajah Cerita Baru
       </Text>
       <Text style={[styles.screenSub, { color: theme.textMuted }]}>
-        Ambil kisah rakyat & dongeng baru langsung dari internet kapan saja
+        Cari dongeng seru dari seluruh dunia, langsung dari internet! 🌍
       </Text>
 
       {/* Live Internet Story Importer Box */}
@@ -129,7 +129,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             value={internetQuery}
             onChangeText={setInternetQuery}
             onSubmitEditing={handleSubmitInternet}
-            placeholder="Cari kisah (mis: Malin Kundang, Si Pitung)..."
+            placeholder="Cari kisah, mis: Malin Kundang"
             placeholderTextColor={theme.textMuted}
             style={[
               styles.internetInput,
@@ -366,11 +366,12 @@ const styles = StyleSheet.create({
   },
   internetInput: {
     flex: 1,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
+    height: 48,
+    borderRadius: 16,
+    borderWidth: 2,
     paddingHorizontal: 12,
-    fontSize: 13.5,
+    fontSize: 14,
+    fontFamily: 'Fredoka_500Medium',
   },
   fetchBtn: {
     width: 48,

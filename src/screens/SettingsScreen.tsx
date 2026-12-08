@@ -5,11 +5,11 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from '../components/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { AppSettings } from '../types/story';
 import { ThemePalette } from '../theme/colors';
@@ -47,7 +47,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
-        Koneksi Google & Pengaturan
+        👨‍👩‍👧 Pojok Orang Tua
       </Text>
       <Text style={[styles.screenSub, { color: theme.textMuted }]}>
         Atur sumber cerita baru harian dari Google Gemini, Google Sheets, dan
@@ -379,7 +379,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </Text>
 
         <View style={styles.switchRow}>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, paddingRight: 14 }}>
             <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
               Mode Tidur (Gelap)
             </Text>
@@ -535,7 +535,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 12,
-    fontSize: 13,
+    fontSize: 13.5,
+    fontFamily: 'Fredoka_500Medium',
   },
   eyeBtn: {
     width: 44,

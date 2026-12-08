@@ -2,13 +2,20 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Platform,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from './src/components/Text';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useFonts } from 'expo-font';
+import {
+  Fredoka_400Regular,
+  Fredoka_500Medium,
+  Fredoka_600SemiBold,
+  Fredoka_700Bold,
+} from '@expo-google-fonts/fredoka';
 
 import {
   AppSettings,
@@ -62,6 +69,12 @@ function mergeStories(synced: Story[], builtIn: Story[]): Story[] {
 }
 
 function MainApp() {
+  const [fontsLoaded] = useFonts({
+    Fredoka_400Regular,
+    Fredoka_500Medium,
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
+  });
   const [ready, setReady] = useState(false);
   const [syncedStories, setSyncedStories] = useState<Story[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -399,28 +412,12 @@ function MainApp() {
   const navItems: {
     key: TabKey;
     label: string;
-    icon: string;
-    activeIcon: string;
+    emoji: string;
   }[] = [
-    { key: 'home', label: 'Hari Ini', icon: 'moon-outline', activeIcon: 'moon' },
-    {
-      key: 'explore',
-      label: 'Internet',
-      icon: 'globe-outline',
-      activeIcon: 'globe',
-    },
-    {
-      key: 'favorites',
-      label: 'Favorit',
-      icon: 'heart-outline',
-      activeIcon: 'heart',
-    },
-    {
-      key: 'settings',
-      label: 'Koneksi',
-      icon: 'settings-outline',
-      activeIcon: 'settings',
-    },
+    { key: 'home', label: 'Hari Ini', emoji: '🏠' },
+    { key: 'explore', label: 'Jelajah', emoji: '🧭' },
+    { key: 'favorites', label: 'Favorit', emoji: '💖' },
+    { key: 'settings', label: 'Orang Tua', emoji: '👨‍👧' },
   ];
 
   const appShell = (
@@ -470,9 +467,9 @@ function MainApp() {
       )}
 
       {/* Main Content */}
-      {!ready ? (
+      {!ready || !fontsLoaded ? (
         <View style={styles.splashWrap}>
-          <Ionicons name="moon" size={44} color={theme.accent} />
+          <Text style={{ fontSize: 72 }}>🦉</Text>
           <Text style={[styles.splashTitle, { color: theme.textPrimary }]}>
             DongengKu
           </Text>
@@ -593,11 +590,14 @@ function MainApp() {
                       active && { backgroundColor: theme.accentSoft },
                     ]}
                   >
-                    <Ionicons
-                      name={(active ? item.activeIcon : item.icon) as any}
-                      size={21}
-                      color={active ? theme.accent : theme.textMuted}
-                    />
+                    <Text
+                      style={[
+                        styles.tabEmoji,
+                        { opacity: active ? 1 : 0.55, transform: [{ scale: active ? 1.15 : 1 }] },
+                      ]}
+                    >
+                      {item.emoji}
+                    </Text>
                   </View>
                   <Text
                     style={[
@@ -732,7 +732,9 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    borderTopWidth: 1,
+    borderTopWidth: 3,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingTop: 8,
     paddingBottom: 8,
     paddingHorizontal: 8,
@@ -744,11 +746,14 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   tabIconWrap: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 18,
+  },
+  tabEmoji: {
+    fontSize: 26,
   },
   tabLabel: {
-    fontSize: 11,
+    fontSize: 12,
   },
 });

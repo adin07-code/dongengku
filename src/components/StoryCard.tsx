@@ -1,14 +1,11 @@
 import React from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from './Text';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Story } from '../types/story';
-import { ThemePalette } from '../theme/colors';
+import { getStoryGradient, ThemePalette } from '../theme/colors';
+import { getStoryEmoji } from '../utils/emoji';
 
 interface FeaturedStoryCardProps {
   story: Story;
@@ -26,88 +23,62 @@ export const FeaturedStoryCard: React.FC<FeaturedStoryCardProps> = ({
   onPressListen,
   onToggleFavorite,
 }) => {
+  const isOnline = story.source !== 'Koleksi Harian';
   return (
     <TouchableOpacity
-      activeOpacity={0.92}
+      activeOpacity={0.93}
       onPress={onPressRead}
       style={styles.featuredWrapper}
     >
       <LinearGradient
-        colors={story.gradient}
+        colors={getStoryGradient(story)}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.featuredGradient}
       >
-        {/* Subtle decorative background orbs */}
-        <View style={styles.orbTopRight} />
-        <View style={styles.orbBottomLeft} />
+        {/* Dekorasi gelembung lucu */}
+        <View style={styles.bubbleA} />
+        <View style={styles.bubbleB} />
+        <View style={styles.bubbleC} />
+        <Text style={styles.sparkleA}>✨</Text>
+        <Text style={styles.sparkleB}>⭐</Text>
 
         <View style={styles.featuredTopRow}>
-          <View style={styles.badgeRow}>
-            <View style={styles.dailyBadge}>
-              <Ionicons name="sparkles" size={12} color="#111827" />
-              <Text style={styles.dailyBadgeText}>DONGENG HARI INI</Text>
-            </View>
-            <View style={styles.sourceBadge}>
-              <Ionicons
-                name={
-                  story.source === 'Google Gemini AI'
-                    ? 'sparkles-outline'
-                    : story.source === 'Internet Live'
-                      ? 'globe-outline'
-                      : story.source === 'Google Sheets'
-                        ? 'cloud-done-outline'
-                        : 'book-outline'
-                }
-                size={12}
-                color="#F8FAFC"
-              />
-              <Text style={styles.sourceBadgeText}>{story.source}</Text>
-            </View>
+          <View style={styles.dailyBadge}>
+            <Text style={styles.dailyBadgeText}>🎁 Dongeng Hari Ini</Text>
           </View>
-
           <TouchableOpacity
             onPress={onToggleFavorite}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             style={styles.favCircleBtn}
           >
-            <Ionicons
-              name={isFavorite ? 'heart' : 'heart-outline'}
-              size={20}
-              color={isFavorite ? '#FB7185' : '#FFFFFF'}
-            />
+            <Text style={styles.favEmoji}>{isFavorite ? '💖' : '🤍'}</Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.featuredCenter}>
-          <View style={styles.heroIconWrap}>
-            <Ionicons
-              name={(story.iconName as any) || 'book'}
-              size={30}
-              color="#FDE68A"
-            />
-          </View>
-          <Text style={styles.featuredTitle} numberOfLines={2}>
-            {story.title}
-          </Text>
-          <Text style={styles.featuredSummary} numberOfLines={3}>
-            {story.summary}
-          </Text>
+        <View style={styles.emojiStage}>
+          <Text style={styles.heroEmoji}>{getStoryEmoji(story)}</Text>
         </View>
+
+        <Text style={styles.featuredTitle} numberOfLines={2}>
+          {story.title}
+        </Text>
+        <Text style={styles.featuredSummary} numberOfLines={2}>
+          {story.summary}
+        </Text>
 
         <View style={styles.metaRow}>
           <View style={styles.metaChip}>
-            <Ionicons name="bookmark-outline" size={13} color="#E2E8F0" />
-            <Text style={styles.metaText}>{story.category}</Text>
+            <Text style={styles.metaText}>⏱️ {story.readingMinutes} menit</Text>
           </View>
           <View style={styles.metaChip}>
-            <Ionicons name="time-outline" size={13} color="#E2E8F0" />
-            <Text style={styles.metaText}>{story.readingMinutes} mnt</Text>
+            <Text style={styles.metaText}>🧒 {story.ageGroup}</Text>
           </View>
-          <View style={styles.metaChip}>
-            <Ionicons name="happy-outline" size={13} color="#E2E8F0" />
-            <Text style={styles.metaText}>{story.ageGroup}</Text>
-          </View>
+          {isOnline && (
+            <View style={styles.metaChip}>
+              <Text style={styles.metaText}>🌐 Baru dari internet</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.ctaRow}>
@@ -116,17 +87,14 @@ export const FeaturedStoryCard: React.FC<FeaturedStoryCardProps> = ({
             onPress={onPressListen}
             style={styles.listenCtaBtn}
           >
-            <Ionicons name="volume-high" size={18} color="#111827" />
-            <Text style={styles.listenCtaText}>Dengarkan</Text>
+            <Text style={styles.listenCtaText}>🔊 Dengarkan</Text>
           </TouchableOpacity>
-
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={onPressRead}
             style={styles.readCtaBtn}
           >
-            <Ionicons name="book-outline" size={18} color="#FFFFFF" />
-            <Text style={styles.readCtaText}>Baca Cerita</Text>
+            <Text style={styles.readCtaText}>📖 Baca</Text>
           </TouchableOpacity>
         </View>
       </LinearGradient>
@@ -150,6 +118,7 @@ export const CompactStoryCard: React.FC<CompactStoryCardProps> = ({
   onToggleFavorite,
 }) => {
   const isOnline = story.source !== 'Koleksi Harian';
+  const [c1] = getStoryGradient(story);
 
   return (
     <TouchableOpacity
@@ -159,40 +128,24 @@ export const CompactStoryCard: React.FC<CompactStoryCardProps> = ({
         styles.compactCard,
         {
           backgroundColor: theme.surface,
-          borderColor: theme.border,
+          borderColor: c1,
         },
       ]}
     >
       <LinearGradient
-        colors={story.gradient}
+        colors={getStoryGradient(story)}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.compactArtwork}
       >
-        <Ionicons
-          name={(story.iconName as any) || 'book'}
-          size={26}
-          color="#FEF3C7"
-        />
-        {isOnline && (
-          <View style={styles.onlineMiniDot}>
-            <Ionicons name="globe" size={10} color="#111827" />
-          </View>
-        )}
+        <Text style={styles.compactEmoji}>{getStoryEmoji(story)}</Text>
       </LinearGradient>
 
       <View style={styles.compactContent}>
         <View style={styles.compactTopRow}>
           <View style={styles.compactTags}>
-            <View
-              style={[
-                styles.categoryPill,
-                { backgroundColor: theme.accentSoft },
-              ]}
-            >
-              <Text style={[styles.categoryPillText, { color: theme.accent }]}>
-                {story.category}
-              </Text>
+            <View style={[styles.categoryPill, { backgroundColor: c1 }]}>
+              <Text style={styles.categoryPillText}>{story.category}</Text>
             </View>
             {isOnline && (
               <View
@@ -208,45 +161,34 @@ export const CompactStoryCard: React.FC<CompactStoryCardProps> = ({
                   ]}
                   numberOfLines={1}
                 >
-                  {story.source}
+                  🌐 Baru
                 </Text>
               </View>
             )}
           </View>
-
           <TouchableOpacity
             onPress={onToggleFavorite}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons
-              name={isFavorite ? 'heart' : 'heart-outline'}
-              size={19}
-              color={isFavorite ? theme.danger : theme.textMuted}
-            />
+            <Text style={styles.compactFav}>{isFavorite ? '💖' : '🤍'}</Text>
           </TouchableOpacity>
         </View>
 
         <Text
           style={[styles.compactTitle, { color: theme.textPrimary }]}
-          numberOfLines={1}
-        >
-          {story.title}
-        </Text>
-        <Text
-          style={[styles.compactSummary, { color: theme.textSecondary }]}
           numberOfLines={2}
         >
-          {story.summary}
+          {story.title}
         </Text>
 
         <View style={styles.compactFooter}>
           <Text style={[styles.compactMeta, { color: theme.textMuted }]}>
-            {story.origin} • {story.readingMinutes} mnt
+            ⏱️ {story.readingMinutes} menit
           </Text>
-          <View style={styles.audioReadyBadge}>
-            <Ionicons name="volume-medium" size={13} color={theme.accent} />
-            <Text style={[styles.audioReadyText, { color: theme.accent }]}>
-              Audio
+          <View style={[styles.listenMini, { backgroundColor: theme.accentSoft }]}>
+            <Ionicons name="volume-high" size={13} color={theme.accent} />
+            <Text style={[styles.listenMiniText, { color: theme.accent }]}>
+              Dengarkan
             </Text>
           </View>
         </View>
@@ -257,198 +199,163 @@ export const CompactStoryCard: React.FC<CompactStoryCardProps> = ({
 
 const styles = StyleSheet.create({
   featuredWrapper: {
-    borderRadius: 24,
+    borderRadius: 32,
     overflow: 'hidden',
-    elevation: 6,
-    shadowColor: '#000',
+    elevation: 8,
+    shadowColor: '#7C3AED',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
+    borderWidth: 4,
+    borderColor: 'rgba(255,255,255,0.85)',
   },
   featuredGradient: {
     padding: 20,
     position: 'relative',
     overflow: 'hidden',
   },
-  orbTopRight: {
+  bubbleA: {
     position: 'absolute',
-    top: -40,
-    right: -40,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  orbBottomLeft: {
-    position: 'absolute',
-    bottom: -55,
-    left: -30,
+    top: -30,
+    right: -30,
     width: 130,
     height: 130,
     borderRadius: 65,
-    backgroundColor: 'rgba(253, 224, 71, 0.08)',
+    backgroundColor: 'rgba(255,255,255,0.22)',
   },
+  bubbleB: {
+    position: 'absolute',
+    bottom: 60,
+    left: -40,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
+  bubbleC: {
+    position: 'absolute',
+    bottom: -30,
+    right: 40,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  sparkleA: { position: 'absolute', top: 70, left: 22, fontSize: 20 },
+  sparkleB: { position: 'absolute', top: 100, right: 26, fontSize: 22 },
   featuredTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    flex: 1,
-    paddingRight: 8,
+    alignItems: 'center',
   },
   dailyBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FDE68A',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: '#FFF3B0',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
     borderRadius: 999,
+    borderWidth: 2,
+    borderColor: '#FFC933',
   },
   dailyBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#111827',
-    letterSpacing: 0.5,
-  },
-  sourceBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(15, 23, 42, 0.42)',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  sourceBadgeText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#F8FAFC',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#7A4A00',
   },
   favCircleBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(15, 23, 42, 0.35)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  featuredCenter: {
-    marginBottom: 14,
-  },
-  heroIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+  favEmoji: { fontSize: 22 },
+  emojiStage: {
+    alignSelf: 'center',
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: 'rgba(255,255,255,0.88)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    marginVertical: 12,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
   },
+  heroEmoji: { fontSize: 66 },
   featuredTitle: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 25,
+    fontWeight: '700',
     color: '#FFFFFF',
-    lineHeight: 29,
-    marginBottom: 8,
+    lineHeight: 32,
+    textAlign: 'center',
+    marginBottom: 6,
+    textShadowColor: 'rgba(0,0,0,0.25)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   featuredSummary: {
-    fontSize: 14,
-    color: 'rgba(241, 245, 249, 0.9)',
-    lineHeight: 21,
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.95)',
+    lineHeight: 22,
+    textAlign: 'center',
+    marginBottom: 12,
   },
   metaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    justifyContent: 'center',
+    gap: 8,
     marginBottom: 16,
   },
   metaChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+    backgroundColor: 'rgba(255,255,255,0.28)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
-  metaText: {
-    fontSize: 12,
-    color: '#E2E8F0',
-    fontWeight: '500',
-  },
-  ctaRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
+  metaText: { fontSize: 12.5, color: '#FFFFFF', fontWeight: '600' },
+  ctaRow: { flexDirection: 'row', gap: 10 },
   listenCtaBtn: {
-    flex: 1,
-    flexDirection: 'row',
+    flex: 1.2,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#FBBF24',
-    paddingVertical: 12,
-    borderRadius: 14,
+    backgroundColor: '#FFE14D',
+    paddingVertical: 14,
+    borderRadius: 22,
+    borderBottomWidth: 5,
+    borderBottomColor: '#E0A800',
   },
-  listenCtaText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#111827',
-  },
+  listenCtaText: { fontSize: 16, fontWeight: '700', color: '#5A3A00' },
   readCtaBtn: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(15, 23, 42, 0.38)',
-    paddingVertical: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 14,
+    borderRadius: 22,
+    borderBottomWidth: 5,
+    borderBottomColor: '#D8D2F2',
   },
-  readCtaText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
+  readCtaText: { fontSize: 16, fontWeight: '700', color: '#5B3FB0' },
   compactCard: {
     flexDirection: 'row',
-    borderRadius: 18,
+    borderRadius: 26,
     padding: 12,
-    borderWidth: 1,
+    borderWidth: 2.5,
+    borderBottomWidth: 5,
     gap: 12,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   compactArtwork: {
-    width: 72,
-    height: 92,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  onlineMiniDot: {
-    position: 'absolute',
-    bottom: 6,
-    right: 6,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#FDE68A',
+    width: 84,
+    height: 94,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  compactContent: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
+  compactEmoji: { fontSize: 44 },
+  compactContent: { flex: 1, justifyContent: 'space-between' },
   compactTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -463,32 +370,22 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   categoryPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  categoryPillText: { fontSize: 11.5, fontWeight: '700', color: '#FFFFFF' },
+  onlinePill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: 999,
   },
-  categoryPillText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  onlinePill: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 8,
-    maxWidth: 115,
-  },
-  onlinePillText: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
+  onlinePillText: { fontSize: 11, fontWeight: '700' },
+  compactFav: { fontSize: 21 },
   compactTitle: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '700',
-    marginBottom: 3,
-  },
-  compactSummary: {
-    fontSize: 12.5,
-    lineHeight: 18,
+    lineHeight: 22,
     marginBottom: 6,
   },
   compactFooter: {
@@ -496,17 +393,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  compactMeta: {
-    fontSize: 11.5,
-    fontWeight: '500',
-  },
-  audioReadyBadge: {
+  compactMeta: { fontSize: 12.5, fontWeight: '600' },
+  listenMini: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
-  audioReadyText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
+  listenMiniText: { fontSize: 12, fontWeight: '700' },
 });

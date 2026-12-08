@@ -4,11 +4,11 @@ import {
   Modal,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from './Text';
 import { Ionicons } from '@expo/vector-icons';
 import { StoryCategory } from '../types/story';
 import { ThemePalette } from '../theme/colors';

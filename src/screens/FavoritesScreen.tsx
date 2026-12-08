@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text } from '../components/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { Story } from '../types/story';
 import { ThemePalette } from '../theme/colors';
@@ -61,7 +61,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.title, { color: theme.textPrimary }]}>
-        Simpanan & Riwayat
+        💖 Dongeng Kesukaanku
       </Text>
       <Text style={[styles.subtitle, { color: theme.textMuted }]}>
         Tersimpan otomatis di perangkat agar bisa dibaca ulang tanpa internet
