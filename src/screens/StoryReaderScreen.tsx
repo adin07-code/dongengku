@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Story } from '../types/story';
 import { getStoryGradient, ThemePalette } from '../theme/colors';
 import { getStoryEmoji } from '../utils/emoji';
-import { useStoryNarration } from '../hooks/useStoryNarration';
+import { useStoryNarration, NarrationOptions } from '../hooks/useStoryNarration';
 import { formatIndonesianDate } from '../utils/dateUtils';
 
 interface StoryReaderScreenProps {
@@ -28,6 +28,7 @@ interface StoryReaderScreenProps {
   onToggleTheme: () => void;
   onChangeDefaultRate: (rate: number) => void;
   onFinishReading: () => void;
+  narrationOptions?: NarrationOptions;
 }
 
 const SPEED_OPTIONS = [
@@ -56,10 +57,11 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
   onToggleTheme,
   onChangeDefaultRate,
   onFinishReading,
+  narrationOptions,
 }) => {
   const [markedDone, setMarkedDone] = useState(false);
 
-  const narration = useStoryNarration(story, defaultSpeechRate);
+  const narration = useStoryNarration(story, defaultSpeechRate, narrationOptions);
 
   useEffect(() => {
     setMarkedDone(false);
@@ -85,9 +87,12 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
   };
 
   const totalSections = story.paragraphs.length;
-  const activeStepLabel =
-    narration.activeParagraphIndex === -1
-      ? 'Ketuk tombol Putar atau sentuh paragraf mana saja'
+  const activeStepLabel = narration.isLoadingAudio
+    ? '✨ Menyiapkan suara pendongeng...'
+    : narration.activeParagraphIndex === -1
+      ? narration.engine === 'gemini'
+        ? '🎙️ Suara natural siap! Ketuk Putar'
+        : 'Ketuk tombol Putar atau sentuh paragraf mana saja'
       : narration.activeParagraphIndex >= totalSections
         ? 'Membacakan Pesan Moral...'
         : `Membacakan paragraf ${narration.activeParagraphIndex + 1} dari ${totalSections}`;
@@ -314,11 +319,13 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
                 color={theme.accentText}
               />
               <Text style={[styles.playBigText, { color: theme.accentText }]}>
-                {narration.isPlaying
-                  ? 'Jeda'
-                  : narration.isPaused
-                    ? 'Lanjutkan'
-                    : 'Bacakan untukku!'}
+                {narration.isLoadingAudio
+                  ? 'Sebentar ya...'
+                  : narration.isPlaying
+                    ? 'Jeda'
+                    : narration.isPaused
+                      ? 'Lanjutkan'
+                      : 'Bacakan untukku!'}
               </Text>
             </TouchableOpacity>
 
@@ -350,6 +357,12 @@ export const StoryReaderScreen: React.FC<StoryReaderScreenProps> = ({
               </TouchableOpacity>
             )}
           </View>
+
+          <Text style={[styles.engineLabel, { color: theme.textMuted }]}>
+            {narration.engine === 'gemini'
+              ? '🎙️ Suara: pendongeng natural (Google Gemini)'
+              : '🔈 Suara: bawaan perangkat — aktifkan suara natural di Pojok Orang Tua'}
+          </Text>
 
           {/* Speed Selector */}
           <View style={styles.speedRow}>
@@ -693,6 +706,11 @@ const styles = StyleSheet.create({
   playBigText: {
     fontSize: 14,
     fontWeight: '800',
+  },
+  engineLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    marginBottom: 10,
   },
   speedRow: {
     flexDirection: 'row',

@@ -48,6 +48,7 @@ import {
   syncDailyStoriesFromInternet,
 } from './src/services/storySyncService';
 import { getTodayDateString } from './src/utils/dateUtils';
+import { playVoicePreview } from './src/services/ttsService';
 
 import { HomeScreen } from './src/screens/HomeScreen';
 import { ExploreScreen } from './src/screens/ExploreScreen';
@@ -494,6 +495,12 @@ function MainApp() {
           onToggleTheme={handleToggleTheme}
           onChangeDefaultRate={(rate) => updateSettings({ speechRate: rate })}
           onFinishReading={handleFinishReading}
+          narrationOptions={{
+            apiKey: settings.geminiApiKey,
+            voiceId: settings.ttsVoice,
+            useNaturalVoice: settings.naturalVoice,
+            onNotice: (msg) => showToast(msg, 'info'),
+          }}
         />
       ) : (
         <>
@@ -561,6 +568,13 @@ function MainApp() {
                 }
                 onTestSheetsNow={handleTestSheetsOrFeed}
                 onResetCache={handleResetCache}
+                onPreviewVoice={async () => {
+                  try {
+                    await playVoicePreview(settings.geminiApiKey, settings.ttsVoice);
+                  } catch (err: any) {
+                    showToast(err?.message || 'Gagal memutar contoh suara.', 'error');
+                  }
+                }}
               />
             )}
           </View>

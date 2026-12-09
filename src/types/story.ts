@@ -40,6 +40,8 @@ export interface AppSettings {
   themeMode: ThemeMode;
   fontSize: number; // 15 - 24
   speechRate: number; // 0.75 - 1.25
+  naturalVoice: boolean; // use Google Gemini TTS for human-like narration
+  ttsVoice: string; // Gemini prebuilt voice id
   lastSyncDate: string | null; // YYYY-MM-DD
   lastSyncAt: string | null; // ISO timestamp
   lastSyncSummary: string | null;

@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppSettings } from '../types/story';
 import { ThemePalette } from '../theme/colors';
 import { formatRelativeTime } from '../utils/dateUtils';
+import { STORYTELLER_VOICES } from '../services/ttsService';
 
 interface SettingsScreenProps {
   settings: AppSettings;
@@ -25,6 +26,7 @@ interface SettingsScreenProps {
   onTestGeminiNow: () => void;
   onTestSheetsNow: () => void;
   onResetCache: () => void;
+  onPreviewVoice: () => void;
 }
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
@@ -37,6 +39,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onTestGeminiNow,
   onTestSheetsNow,
   onResetCache,
+  onPreviewVoice,
 }) => {
   const [showKey, setShowKey] = useState(false);
 
@@ -362,6 +365,97 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </TouchableOpacity>
       </View>
 
+      {/* Section: Suara Pendongeng Natural */}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <View style={styles.cardHeader}>
+          <View style={[styles.cardIcon, { backgroundColor: theme.accentSoft }]}>
+            <Text style={{ fontSize: 20 }}>🎙️</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>
+              Suara Pendongeng Natural
+            </Text>
+            <Text style={[styles.cardSub, { color: theme.textMuted }]}>
+              Terdengar seperti manusia, bukan robot
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.switchRow}>
+          <View style={{ flex: 1, paddingRight: 14 }}>
+            <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+              Pakai suara Google Gemini
+            </Text>
+            <Text style={[styles.rowSub, { color: theme.textMuted }]}>
+              {settings.geminiApiKey.trim()
+                ? 'Aktif. Dongeng dibacakan dengan intonasi hangat dan jeda yang alami.'
+                : 'Butuh Gemini API Key (isi di bagian Google Gemini di atas). Tanpa itu, dipakai suara bawaan perangkat.'}
+            </Text>
+          </View>
+          <Switch
+            value={settings.naturalVoice}
+            onValueChange={(val) => onUpdateSettings({ naturalVoice: val })}
+            trackColor={{ false: theme.border, true: theme.accent }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+          Pilih pendongeng
+        </Text>
+        <View style={styles.voiceWrap}>
+          {STORYTELLER_VOICES.map((v) => {
+            const active = settings.ttsVoice === v.id;
+            return (
+              <TouchableOpacity
+                key={v.id}
+                onPress={() => onUpdateSettings({ ttsVoice: v.id })}
+                style={[
+                  styles.voiceChip,
+                  {
+                    backgroundColor: active ? theme.accentSoft : theme.surfaceElevated,
+                    borderColor: active ? theme.accent : theme.border,
+                  },
+                ]}
+              >
+                <Text style={styles.voiceEmoji}>{v.emoji}</Text>
+                <View>
+                  <Text style={[styles.voiceName, { color: theme.textPrimary }]}>
+                    {v.label}
+                  </Text>
+                  <Text style={[styles.voiceDesc, { color: theme.textMuted }]}>
+                    {v.desc}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <TouchableOpacity
+          onPress={onPreviewVoice}
+          disabled={!settings.geminiApiKey.trim()}
+          style={[
+            styles.secondaryBtn,
+            {
+              borderColor: theme.accent,
+              backgroundColor: theme.accentSoft,
+              opacity: !settings.geminiApiKey.trim() ? 0.5 : 1,
+            },
+          ]}
+        >
+          <Ionicons name="volume-high" size={16} color={theme.accent} />
+          <Text style={[styles.secondaryBtnText, { color: theme.accent }]}>
+            Dengarkan contoh suara
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       {/* Section 4: Appearance & Audio Preferences */}
       <View
         style={[
@@ -560,6 +654,24 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 17,
   },
+  voiceWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  voiceChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    borderWidth: 2,
+  },
+  voiceEmoji: { fontSize: 22 },
+  voiceName: { fontSize: 13, fontWeight: '700' },
+  voiceDesc: { fontSize: 11, fontWeight: '500' },
   divider: {
     height: 1,
     marginVertical: 12,
