@@ -32,5 +32,9 @@
     "web": "expo start --web",
     "build": "npx expo export --platform web"
   },
+  "overrides": {
+    "minimatch": "^11.0.21",
+    "plist": ">=5.0.1"
+  },
   "private": true
 }
